@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment / secrets
+.env
+.env.*
+
+# Editor and tool state
+.idea/
+.vscode/
+.claude/
+.mcp.json
+
+# User calibration profiles (personal vision data stays local)
+profiles/*.json
+
+# Output images from sim.py
+simulated.png
+output.png

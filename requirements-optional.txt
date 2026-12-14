@@ -1,0 +1,2 @@
+# Graphical card window for the terminal tuner: python tune_cli.py --gui
+opencv-python>=4.9

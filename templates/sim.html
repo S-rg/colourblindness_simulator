@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Color Vision Simulator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sim.css') }}"/>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <div class="sidebar-content">
+
+      <div class="app-header">
+        <div class="app-title">Color Vision Simulator</div>
+        <div class="app-subtitle">Real-time deficiency modeling</div>
+      </div>
+
+      <a href="/tune" class="nav-btn">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>Calibrate Vision</span>
+      </a>
+
+      <!-- Source mode -->
+      <div>
+        <div class="section-label">Source</div>
+        <div class="mode-switch">
+          <button type="button" class="mode-tab active" id="tab-image">Image</button>
+          <button type="button" class="mode-tab" id="tab-camera">Live Camera</button>
+        </div>
+
+        <div id="camera-subcontrols" class="cam-subcontrols" style="display:none;">
+          <span class="cam-status"><span class="cam-status-dot"></span> Camera active</span>
+          <button type="button" id="flip-camera-btn" class="cam-flip-btn">Flip camera</button>
+        </div>
+      </div>
+
+      <!-- Profiles -->
+      <div>
+        <div class="section-label">Profile</div>
+        <select id="profile-select" class="form-select">
+          <option value="">Manual</option>
+        </select>
+        <div id="profile-badge" class="profile-info" style="display:none;"></div>
+      </div>
+
+      <!-- Manual controls -->
+      <div id="manual-controls">
+        <div class="section-label">Deficiency Type</div>
+        <div class="type-grid">
+
+          <label class="type-btn active" data-type="deuteranopia">
+            <input type="radio" name="cbtype" value="deuteranopia" checked/>
+            <div class="type-swatch sw-deutan"></div>
+            <div class="type-name">Deuteranopia</div>
+            <div class="type-sub">Green-blind</div>
+          </label>
+
+          <label class="type-btn" data-type="protanopia">
+            <input type="radio" name="cbtype" value="protanopia"/>
+            <div class="type-swatch sw-protan"></div>
+            <div class="type-name">Protanopia</div>
+            <div class="type-sub">Red-blind</div>
+          </label>
+
+          <label class="type-btn" data-type="tritanopia">
+            <input type="radio" name="cbtype" value="tritanopia"/>
+            <div class="type-swatch sw-tritan"></div>
+            <div class="type-name">Tritanopia</div>
+            <div class="type-sub">Blue-blind</div>
+          </label>
+
+          <label class="type-btn" data-type="achromatopsia">
+            <input type="radio" name="cbtype" value="achromatopsia"/>
+            <div class="type-swatch sw-achroma"></div>
+            <div class="type-name">Achromatopsia</div>
+            <div class="type-sub">Monochrome</div>
+          </label>
+
+          <label class="type-btn" data-type="protanomaly">
+            <input type="radio" name="cbtype" value="protanomaly"/>
+            <div class="type-swatch sw-protanm"></div>
+            <div class="type-name">Protanomaly</div>
+            <div class="type-sub">Weak red</div>
+          </label>
+
+          <label class="type-btn" data-type="deuteranomaly">
+            <input type="radio" name="cbtype" value="deuteranomaly"/>
+            <div class="type-swatch sw-deutanm"></div>
+            <div class="type-name">Deuteranomaly</div>
+            <div class="type-sub">Weak green</div>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Severity -->
+      <div id="severity-container">
+        <div class="sev-header">
+          <span class="section-label" style="margin-bottom:0;">Severity</span>
+          <span class="sev-val" id="sev-val">100%</span>
+        </div>
+        <input type="range" id="severity" min="0" max="100" value="100"/>
+        <div class="sev-ticks">
+          <span>0%</span><span>50%</span><span>100%</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="sim-btn" disabled>
+        <span class="btn-text">Simulate</span>
+      </button>
+
+    </div>
+
+  </aside>
+
+  <!-- Canvas Display -->
+  <main class="canvas">
+
+    <div class="preview-panel" id="drop-zone">
+      <span class="panel-badge" id="badge-orig">Original</span>
+      <div class="placeholder" id="orig-placeholder">
+        <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <div class="placeholder-title">Select an image</div>
+        <div class="placeholder-sub">Drag & drop or click to browse</div>
+      </div>
+      <img id="orig-img" style="display:none;" alt="Original"/>
+      <video id="camera-raw" playsinline autoplay muted style="display:none;"></video>
+      <input type="file" id="file-input" name="image" accept="image/png,image/jpeg,image/webp"/>
+    </div>
+
+    <div class="preview-panel" style="cursor:default;" id="sim-panel">
+      <span class="panel-badge sim" id="badge-sim">Simulated</span>
+      <div class="placeholder" id="sim-placeholder">
+        <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          <line x1="3" y1="3" x2="21" y2="21"/>
+        </svg>
+        <div class="placeholder-title">Simulation Preview</div>
+        <div class="placeholder-sub">Results will appear here</div>
+      </div>
+      <img id="sim-img" style="display:none;" alt="Simulated"/>
+      <canvas id="camera-sim" style="display:none;"></canvas>
+    </div>
+
+  </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/sim.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Color Vision Calibration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tune.css') }}"/>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="brand">
+      <div class="brand-title">Color Vision Calibration</div>
+    </div>
+    <a href="/" class="nav-btn">Back to Simulator</a>
+  </header>
+
+  <!-- Step 1: Introduction -->
+  <section class="panel" id="intro-panel">
+    <div class="panel-title">Vision Threshold Calibration</div>
+    <p class="panel-desc">
+      This test presents sets of 3 color cards. One card differs in <strong>hue</strong> along a red, green, or blue confusion axis; the axes are mixed together at random. The cards also vary slightly in brightness on purpose &mdash; ignore brightness and pick the card whose colour is different.<br><br>
+      Selecting the card that looks different allows the adaptive staircase to estimate your Just-Noticeable Difference (JND) threshold and generate personalized simulation constants.
+    </p>
+
+    <p class="panel-desc">
+      <strong>Before you start:</strong> results assume a standard sRGB screen. Turn off Night Shift / Night Light, True Tone and any blue-light or "vivid" colour modes, set brightness to a comfortable mid level, and avoid coloured room lighting. Results from a single run can vary; use <em>Run Again</em> at the end to check that they repeat.
+    </p>
+
+    <div class="input-group">
+      <label class="input-label" for="user-name">Profile Name</label>
+      <input type="text" id="user-name" class="text-input" value="My Vision" placeholder="e.g. My Vision"/>
+    </div>
+
+    <button class="primary-btn" id="start-btn">
+      <span>Begin Calibration</span>
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- Step 2: Testing Trial -->
+  <section class="panel" id="test-panel" style="display: none;">
+    <div class="stage-header">
+      <div class="stage-badge" id="stage-badge">Calibrating</div>
+      <div class="trial-counter" id="trial-counter">Trial #1</div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="panel-desc" id="axis-desc">
+      Select the card whose colour (not brightness) differs from the other two.
+    </div>
+
+    <div class="cards-grid">
+      <div class="stimulus-card" data-idx="0">
+        <div class="color-swatch" id="swatch-0"></div>
+        <div class="card-key">Card 1</div>
+      </div>
+      <div class="stimulus-card" data-idx="1">
+        <div class="color-swatch" id="swatch-1"></div>
+        <div class="card-key">Card 2</div>
+      </div>
+      <div class="stimulus-card" data-idx="2">
+        <div class="color-swatch" id="swatch-2"></div>
+        <div class="card-key">Card 3</div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+      <button class="secondary-btn" id="cant-tell-btn" type="button">
+        I Can't Tell (They Look Identical)
+      </button>
+    </div>
+
+    <div class="trial-hint">
+      Click a card or press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd>. If no card differs in colour, click above or press <kbd>Space</kbd> or <kbd>0</kbd>.
+    </div>
+  </section>
+
+  <!-- Step 3: Calibration Results -->
+  <section class="panel" id="results-panel" style="display: none;">
+    <div class="stage-badge complete">
+      Calibration Complete
+    </div>
+    <div class="result-badge" id="result-diagnosis">Normal Trichromatic Vision</div>
+    <p class="panel-desc" id="result-notes">
+      Threshold measurements complete.
+    </p>
+
+    <table class="threshold-table">
+      <thead>
+        <tr>
+          <th>Axis</th>
+          <th>Discrimination Threshold</th>
+          <th>Estimated Loss</th>
+        </tr>
+      </thead>
+      <tbody id="threshold-tbody">
+      </tbody>
+    </table>
+    <p class="panel-desc" id="retest-compare" style="display: none;"></p>
+
+    <div class="matrix-box">
+      Simulation model (linear sRGB):
+      <pre id="matrix-code"></pre>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="save-profile-name">Profile Save Key</label>
+      <input type="text" id="save-profile-name" class="text-input"/>
+    </div>
+
+    <button class="primary-btn" id="save-btn">
+      <span>Save Profile</span>
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+    </button>
+
+    <div style="display: flex; justify-content: center; margin-top: 12px;">
+      <button class="secondary-btn" id="retest-btn" type="button">Run Again (check repeatability)</button>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/tune.js') }}"></script>
+</body>
+</html>
